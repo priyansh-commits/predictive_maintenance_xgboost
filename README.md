@@ -80,8 +80,8 @@ Python, pandas, NumPy, scikit-learn, XGBoost, imbalanced-learn, SHAP, Matplotlib
 ## Run it
 
 ```bash
-git clone https://github.com/priyansh-commits/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/priyansh-commits/predictive_maintenance_xgboost.git
+cd predictive_maintenance_xgboost
 pip install -r requirements.txt
 jupyter notebook predictive_maintenance.ipynb
 ```
