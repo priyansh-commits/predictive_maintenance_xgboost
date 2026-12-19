@@ -5,7 +5,10 @@ from typing import Literal
 
 import pandas as pd
 import joblib
-
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+BASE_DIR = Path(__file__).resolve().parent
 
 # from fastapi.middleware.cors import CORSMiddleware
 
@@ -82,9 +85,7 @@ class MachineInput(BaseModel):
 
 @app.get("/")
 def home():
-    return {
-        "message": "Predictive Maintenance API is running"
-    }
+    return FileResponse(BASE_DIR / "index.html")
 
 
 # -------------------------------
@@ -178,3 +179,8 @@ def predict_failure(machine: MachineInput):
 print(features)
 print(encoder.get_feature_names_out())
 print(model)
+app.mount(
+    "/static",
+    StaticFiles(directory=BASE_DIR),
+    name="static"
+)
