@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Predictive Maintenance AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='%23111C2E' stroke='%232A3B52'/%3E%3Cpath d='M5 17h5l3-7 5 13 3-6h6' fill='none' stroke='%2338BDF8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ Header ============ -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top" aria-label="Predictive Maintenance AI">
+        <svg class="brand__icon" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="5" fill="#111C2E" stroke="#2A3B52"/>
+          <path d="M5 17h5l3-7 5 13 3-6h6" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="17" r="2" fill="#14B8A6"/>
+        </svg>
+        <span class="brand__text">
+          <span class="brand__name">Predictive Maintenance AI</span>
+          <span class="brand__sub">Intelligent Machine Failure Monitoring</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Sections">
+        <a href="#section-predict">Predict</a>
+        <a href="#section-results">Results</a>
+        <a href="#section-history">History</a>
+      </nav>
+
+      <div class="topbar__api">
+        <span class="status" id="apiStatus" data-state="checking">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span id="apiStatusText">Checking API</span>
+        </span>
+        <details class="settings">
+          <summary>API settings</summary>
+          <div class="settings__panel">
+            <label for="apiBase">API base URL</label>
+            <input type="url" id="apiBase" spellcheck="false" autocomplete="off">
+            <button type="button" class="btn btn--quiet" id="saveApi">Save and reconnect</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="top">
+
+    <!-- ============ Hero ============ -->
+    <section class="hero media" aria-labelledby="heroHeading">
+      <img class="media__img" src="https://images.unsplash.com/photo-1781330173666-11f8818d6eb2?auto=format&fit=crop&w=1800&q=60"
+           alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true">
+      <div class="hero__content">
+        <span class="badge"><span class="badge__dot" aria-hidden="true"></span>XGBoost Powered Intelligence</span>
+        <h2 id="heroHeading">Predict Equipment Failure Before It Happens</h2>
+        <p>Enter live sensor readings and get a failure probability, risk level and verdict from a model trained on the AI4I 2020 predictive maintenance dataset.</p>
+        <ul class="hero__facts">
+          <li><strong>6</strong> sensor inputs</li>
+          <li><strong>3</strong> risk levels</li>
+          <li><strong>Real-time</strong> API inference</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="layout">
+
+      <!-- ============ Input ============ -->
+      <section class="panel" id="section-predict" aria-labelledby="inputHeading">
+        <div class="panel__banner media">
+          <img class="media__img" src="https://images.unsplash.com/photo-1716191299980-a6e8827ba10b?auto=format&fit=crop&w=900&q=60"
+               alt="" loading="lazy" decoding="async" onerror="this.hidden=true">
+          <div class="panel__banner-text">
+            <h2 id="inputHeading">Sensor readings</h2>
+            <p>Current telemetry from the machine</p>
+          </div>
+        </div>
+
+        <div class="panel__body">
+          <div class="presets">
+            <span class="presets__label">Load example</span>
+            <button type="button" class="chip" data-preset="normal">Normal run</button>
+            <button type="button" class="chip" data-preset="wear">Worn tool</button>
+            <button type="button" class="chip" data-preset="overstrain">Overstrain</button>
+          </div>
+
+          <form id="predictForm" novalidate>
+            <div class="fields">
+              <div class="field">
+                <label for="air_temperature">Air temperature</label>
+                <div class="input"><input type="number" id="air_temperature" name="air_temperature" step="any" inputmode="decimal" value="300"><span class="unit">K</span></div>
+                <p class="field__hint" id="hint_air_temperature">Must be above 200</p>
+              </div>
+
+              <div class="field">
+                <label for="process_temperature">Process temperature</label>
+                <div class="input"><input type="number" id="process_temperature" name="process_temperature" step="any" inputmode="decimal" value="310"><span class="unit">K</span></div>
+                <p class="field__hint" id="hint_process_temperature">Must be above 200</p>
+              </div>
+
+              <div class="field">
+                <label for="rotational_speed">Rotational speed</label>
+                <div class="input"><input type="number" id="rotational_speed" name="rotational_speed" step="any" inputmode="decimal" value="1500"><span class="unit">rpm</span></div>
+                <p class="field__hint" id="hint_rotational_speed">Must be above 700</p>
+              </div>
+
+              <div class="field">
+                <label for="torque">Torque</label>
+                <div class="input"><input type="number" id="torque" name="torque" step="any" inputmode="decimal" value="40"><span class="unit">Nm</span></div>
+                <p class="field__hint" id="hint_torque">Must be above 0</p>
+              </div>
+
+              <div class="field">
+                <label for="tool_wear">Tool wear</label>
+                <div class="input"><input type="number" id="tool_wear" name="tool_wear" step="any" inputmode="decimal" value="100"><span class="unit">min</span></div>
+                <p class="field__hint" id="hint_tool_wear">0 or more</p>
+              </div>
+
+              <fieldset class="field segmented">
+                <legend>Machine quality type</legend>
+                <div class="segmented__group">
+                  <label><input type="radio" name="machine_type" value="L" checked><span>L</span></label>
+                  <label><input type="radio" name="machine_type" value="M"><span>M</span></label>
+                  <label><input type="radio" name="machine_type" value="H"><span>H</span></label>
+                </div>
+                <p class="field__hint">Low, medium or high quality variant</p>
+              </fieldset>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn--primary" id="submitBtn">Predict failure risk</button>
+              <button type="reset" class="btn btn--quiet" id="resetBtn">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ Result ============ -->
+      <section class="panel result" id="section-results" aria-labelledby="resultHeading" aria-live="polite">
+        <div class="panel__banner media">
+          <img class="media__img" src="https://images.unsplash.com/photo-1717386255773-a456c611dc4e?auto=format&fit=crop&w=900&q=60"
+               alt="" loading="lazy" decoding="async" onerror="this.hidden=true">
+          <div class="panel__banner-text">
+            <h2 id="resultHeading">Prediction</h2>
+            <p>Model output for the readings entered</p>
+          </div>
+        </div>
+
+        <div class="panel__body">
+          <div class="result__empty" id="resultEmpty">
+            <svg viewBox="0 0 72 40" width="72" height="40" aria-hidden="true">
+              <path d="M6 38 A30 30 0 0 1 66 38" fill="none" stroke="#2A3B52" stroke-width="5" stroke-linecap="round"/>
+              <path d="M6 38 A30 30 0 0 1 21 12" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+            <p>No prediction yet. Enter sensor readings and run a prediction to see the failure probability, verdict and risk level.</p>
+          </div>
+
+          <div class="result__error" id="resultError" hidden role="alert">
+            <h3 id="errorTitle">Request failed</h3>
+            <p id="errorBody"></p>
+          </div>
+
+          <div class="result__body" id="resultBody" hidden>
+            <div class="readout">
+              <div class="readout__value"><span id="probValue">0.0</span><span class="readout__pct">%</span></div>
+              <div class="readout__meta">
+                <p class="readout__label">Probability of failure</p>
+                <p class="verdict" id="verdict" data-failure="false">No machine failure</p>
+              </div>
+            </div>
+
+            <div class="gauge" id="gauge" data-risk="low">
+              <div class="gauge__track">
+                <div class="gauge__fill" id="gaugeFill"></div>
+                <div class="gauge__threshold" id="gaugeThreshold">
+                  <span id="gaugeThresholdLabel">Threshold 20%</span>
+                </div>
+              </div>
+              <div class="gauge__scale" aria-hidden="true">
+                <span style="left:0%">0</span>
+                <span style="left:var(--band-1)">20</span>
+                <span style="left:var(--band-2)">50</span>
+                <span style="left:100%">100</span>
+              </div>
+            </div>
+
+            <dl class="facts">
+              <div>
+                <dt>Risk level</dt>
+                <dd><span class="risk" id="riskBadge" data-risk="low">Low</span></dd>
+              </div>
+              <div>
+                <dt>Decision threshold</dt>
+                <dd id="thresholdValue">20%</dd>
+              </div>
+              <div>
+                <dt>Process − air temperature</dt>
+                <dd id="deltaTemp">10 K</dd>
+              </div>
+              <div>
+                <dt>Torque × speed</dt>
+                <dd id="powerValue">60,000</dd>
+              </div>
+            </dl>
+
+            <p class="note" id="mismatchNote" hidden>
+              The model flags failure at the decision threshold, which is lower than the boundary for medium risk. A flagged failure can therefore show a low risk level.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ History ============ -->
+      <section class="panel history" id="section-history" aria-labelledby="historyHeading">
+        <div class="panel__body">
+          <div class="panel__head">
+            <h2 id="historyHeading">Prediction history <span class="count" id="historyCount">0</span></h2>
+            <div class="history__actions">
+              <button type="button" class="btn btn--quiet" id="exportBtn">Export JSON</button>
+              <button type="button" class="btn btn--quiet btn--danger" id="clearBtn">Clear history</button>
+            </div>
+          </div>
+
+          <div class="history__empty" id="historyEmpty">
+            <p>No predictions yet. Each result is saved in your browser and can be exported as a JSON file.</p>
+          </div>
+
+          <div class="table-wrap" id="tableWrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" class="num">Air (K)</th>
+                  <th scope="col" class="num">Process (K)</th>
+                  <th scope="col" class="num">Speed (rpm)</th>
+                  <th scope="col" class="num">Torque (Nm)</th>
+                  <th scope="col" class="num">Wear (min)</th>
+                  <th scope="col" class="num">Probability</th>
+                  <th scope="col">Risk</th>
+                  <th scope="col">Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+          <p class="history__hint" id="historyHint" hidden>Select a row to load its readings back into the form.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>History is stored in this browser only. Use Export JSON to keep a copy.</p>
+    <p>Photography from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
