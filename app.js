@@ -4,7 +4,7 @@
   /* ------------------------------------------------------------------
    * Config
    * ------------------------------------------------------------------ */
-  const DEFAULT_API = "https://opulent-fortnight-x5gv6j94v4p3p6jj-8000.app.github.dev/";
+  const DEFAULT_API = "https://predictive-maintenance-xgboost-vepp.onrender.com";
   const KEY_API = "pm.apiBase";
   const KEY_HISTORY = "pm.history.v1";
   const MAX_RECORDS = 500;
