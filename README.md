@@ -1,104 +1,191 @@
 # Predictive Maintenance: Machine Failure Prediction
 
-Predicts whether a machine will fail from sensor readings, using XGBoost on the **AI4I 2020 Predictive Maintenance** dataset. The model is tuned for **recall and F2** rather than accuracy, because a missed failure costs far more than a false alarm.
+An end-to-end machine learning project that predicts machine failures from sensor readings using **XGBoost** and the **AI4I 2020 Predictive Maintenance Dataset**.
 
-> **Status:** Modelling and evaluation complete. Deployment (Streamlit app / API) in progress.
+The model is optimized for **Recall and F2-score** rather than accuracy, because missing an actual machine failure is more costly than raising a false alarm.
 
-## Results (held-out test set, 2,000 samples, 68 failures)
+**Status:** Model training, evaluation, explainability, FastAPI integration, and backend deployment completed.
+
+**Live Demo:** [Predictive Maintenance API](https://predictive-maintenance-xgboost-vepp.onrender.com/)
+
+**API Documentation:** [Interactive Swagger UI](https://predictive-maintenance-xgboost-vepp.onrender.com/docs)
+## Live Deployment
+
+The FastAPI backend is deployed on Render.
+
+
+## Results (Held-out Test Set)
+
+2,000 samples | 68 actual failures
 
 | Metric | Score |
-|---|---|
-| Recall (failures caught) | 0.85 |
+|---|---:|
+| Recall | 0.85 |
 | Precision | 0.74 |
-| F2 score | 0.829 |
+| F2 Score | 0.829 |
 | PR-AUC | 0.884 |
 
-Chosen decision threshold: **0.20** (selected via out-of-fold predictions on the training set, not on the test set).
+**Decision Threshold: 0.20**
+
+Selected using out-of-fold predictions on the training set, without using the test set for threshold selection.
 
 ## Dataset
 
-- 10,000 rows, 3.4% failures (about 28 healthy machines per failing one)
+- 10,000 observations with approximately 3.4% machine failures.
+- Five numerical sensor features and one categorical machine-type feature.
+- Machine types: L, M, H.
+- Source: AI4I 2020 Predictive Maintenance Dataset.
 
 ![Class imbalance](images/class_imbalance.png)
 
-- Features: air temperature, process temperature, rotational speed, torque, tool wear, machine type (L/M/H)
-- Note: AI4I 2020 is a **synthetic** dataset, so results show the method works, not how it would do on real factory data
+**Note:** AI4I 2020 is a synthetic dataset. Results demonstrate the modelling approach, not guaranteed performance on real industrial machinery.
 
 ## Approach
 
-1. **Cleaning:** removed duplicates and dropped `UDI` and `Product ID`. Also dropped the failure-mode columns (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`) because they leak the target.
-2. **Encoding:** one-hot encoded machine type.
-3. **Feature engineering:** `power` (torque x speed) and `temp_diff` (air minus process temperature).
+1. **Data Cleaning:** Removed duplicates, `UDI`, `Product ID`, and failure-mode columns (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`) to prevent target leakage.
+2. **Encoding:** One-hot encoded machine type.
+3. **Feature Engineering:** Created `power` (torque × rotational speed) and `temp_diff` (air temperature − process temperature).
 
 ![Correlation heatmap](images/correlation_heatmap.png)
 
-4. **Feature set comparison:** tested Original, +temp_diff, +power, +both across 6 models (Logistic Regression, Decision Tree, Random Forest, Extra Trees, SVM, XGBoost) with stratified 5-fold CV. XGBoost with both engineered features scored best on F2.
-5. **Imbalance handling:** compared no balancing, SMOTE, and class weighting (`scale_pos_weight`), each with its own `RandomizedSearchCV` (25 iterations, 5-fold, scored on F2).
-6. **Threshold tuning:** swept thresholds from 0.05 to 0.95 on out-of-fold predictions.
-7. **Final evaluation:** single pass on the untouched test set, plus SHAP and error analysis of missed failures by machine type.
+4. **Model Comparison:** Compared six models using stratified 5-fold cross-validation: Logistic Regression, Decision Tree, Random Forest, Extra Trees, SVM, and XGBoost.
+5. **Imbalance Handling:** Compared class weighting, SMOTE, and no balancing, with separate RandomizedSearchCV optimization.
+6. **Threshold Tuning:** Evaluated thresholds from 0.05 to 0.95 using out-of-fold predictions.
+7. **Final Evaluation:** Evaluated the selected model on the untouched test set, followed by SHAP explainability and error analysis.
 
-### Imbalance strategy comparison (CV, after tuning)
+### Imbalance Strategy Comparison
 
 | Strategy | F2 | Recall | Precision | PR-AUC |
-|---|---|---|---|---|
-| Class weight | 0.811 | 0.827 | 0.754 | 0.860 |
+|---|---:|---:|---:|---:|
+| Class Weight | 0.811 | 0.827 | 0.754 | 0.860 |
 | SMOTE | 0.782 | 0.793 | 0.744 | 0.848 |
-| No balancing | 0.770 | 0.745 | 0.890 | 0.850 |
+| No Balancing | 0.770 | 0.745 | 0.890 | 0.850 |
 
-### Threshold tuning
+### Threshold Tuning
 
-![F2 vs threshold for each imbalance strategy](images/threshold_tuning.png)
+![Threshold tuning](images/threshold_tuning.png)
 
-With threshold tuning, the three strategies end up close (best F2 0.78 to 0.82), so the gap between them is within fold-to-fold noise (F2 std is about 0.04).
+Threshold tuning brought the three strategies closer, with best F2 scores ranging approximately from 0.78 to 0.82.
 
-## Model explainability and errors
+## Model Explainability and Error Analysis
 
-SHAP summary (higher tool wear, higher temperature difference and lower rotational speed push predictions towards failure):
+SHAP analysis highlights the influence of sensor readings on failure predictions.
 
 ![SHAP summary plot](images/shap_summary.png)
 
-Confusion matrix on the test set at threshold 0.20:
+Important features include:
+- Tool wear
+- Rotational speed
+- Power
+- Torque
+- Temperature difference
+
+### Confusion Matrix
 
 ![Confusion matrix](images/confusion_matrix.png)
 
-## Key findings
+## Deployment and API
 
-- Engineering `power` and `temp_diff` lifted XGBoost F2 from 0.674 to 0.750 over the raw features.
-- SMOTE did not clearly beat plain class weighting or threshold tuning.
-- Lowering the threshold from 0.5 to 0.2 trades precision for recall, which is the right trade for maintenance use.
-- SHAP shows tool wear, rotational speed, power, torque and temperature difference as the main drivers of failure predictions.
+The trained XGBoost model is exported using `joblib` and served through a **FastAPI backend**, deployed on Render.
+
+### Live Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | API welcome/status |
+| `/health` | GET | Health check |
+| `/predict` | POST | Predict machine failure |
+
+### Example Prediction Request
+
+`POST /predict`
+
+```json
+{
+  "air_temperature": 255,
+  "process_temperature": 201,
+  "rotational_speed": 701,
+  "torque": 1,
+  "tool_wear": 0,
+  "Type": "L"
+}
+```
+
+### Try the API
+
+- [Live API](https://predictive-maintenance-xgboost-vepp.onrender.com/)
+- [Swagger Documentation](https://predictive-maintenance-xgboost-vepp.onrender.com/docs)
+
+Use Swagger UI to submit sensor readings and test predictions interactively.
+
+**Note:** Render's free-tier services may take some time to wake up after inactivity.
+
+## Key Findings
+
+- Feature engineering improved XGBoost F2 from 0.674 to 0.750 over raw features during model comparison.
+- Class weighting performed better than SMOTE in cross-validation.
+- Reducing the classification threshold from 0.5 to 0.2 improved failure detection at the expense of precision.
+- SHAP provided insight into the sensor features driving model predictions.
 
 ## Limitations
 
-- Synthetic data with a small number of failures (68 in the test set), so metrics have wide uncertainty.
-- Threshold and hyperparameters were tuned on the same CV folds, so CV scores are slightly optimistic. The test set was used only for the final report.
+- Synthetic dataset with relatively few failure observations.
+- Only 68 failures in the held-out test set.
+- Threshold and hyperparameters were tuned using the same CV folds, making CV estimates somewhat optimistic.
+- Real-world industrial validation is still required.
 
-## Tech stack
+## Tech Stack
 
-Python, pandas, NumPy, scikit-learn, XGBoost, imbalanced-learn, SHAP, Matplotlib, Seaborn
+**Machine Learning:** Python, Pandas, NumPy, Scikit-learn, XGBoost, Imbalanced-learn
 
-## Run it
+**Explainability & Visualization:** SHAP, Matplotlib, Seaborn
+
+**Backend & Deployment:** FastAPI, Pydantic, Joblib, Render
+
+**Development:** Jupyter Notebook, Git, GitHub
+
+## Run Locally
 
 ```bash
 git clone https://github.com/priyansh-commits/predictive_maintenance_xgboost.git
+
 cd predictive_maintenance_xgboost
+
 pip install -r requirements.txt
+
+uvicorn main:app --reload
+```
+
+Open:
+
+`http://127.0.0.1:8000/docs`
+
+The original modelling notebook can be run separately:
+
+```bash
 jupyter notebook predictive_maintenance.ipynb
 ```
 
-The dataset loads via `kagglehub` (`stephanmatzka/predictive-maintenance-dataset-ai4i-2020`), so a Kaggle account may be needed on first run.
+The dataset loads through `kagglehub` from `stephanmatzka/predictive-maintenance-dataset-ai4i-2020`. A Kaggle account may be required for the initial download.
 
 ## Roadmap
 
-- [x] EDA, feature engineering, model comparison
-- [x] Imbalance handling and threshold tuning
-- [x] SHAP and error analysis
-- [ ] Save final model with `joblib`
-- [ ] Streamlit app for live failure-probability prediction
-- [ ] Deploy (Streamlit Community Cloud / Hugging Face Spaces)
-- [ ] Add live demo link here
+- [x] Exploratory Data Analysis and feature engineering
+- [x] Model comparison and hyperparameter tuning
+- [x] Imbalance handling and threshold optimization
+- [x] SHAP explainability and error analysis
+- [x] Export trained model using Joblib
+- [x] FastAPI backend integration
+- [x] Deploy backend on Render
+- [ ] Frontend integration and live prediction interface
+- [ ] Add frontend demo link
 
 ## Author
 
-**Priyansh**, B.Tech ECE, Delhi Technological University
+**Priyansh Khetarpal**  
+B.Tech Electronics and Communication Engineering  
+Delhi Technological University
+
 GitHub: [priyansh-commits](https://github.com/priyansh-commits)
+
+Project Repository: [Predictive Maintenance XGBoost](https://github.com/priyansh-commits/predictive_maintenance_xgboost)
