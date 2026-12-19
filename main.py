@@ -6,6 +6,7 @@ from typing import Literal
 import pandas as pd
 import joblib
 
+
 # from fastapi.middleware.cors import CORSMiddleware
 
 
