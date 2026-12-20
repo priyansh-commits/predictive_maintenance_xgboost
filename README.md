@@ -7,6 +7,12 @@ The model is optimized for **Recall and F2-score** rather than accuracy, because
 **Status:** Model training, evaluation, explainability, FastAPI integration, and backend deployment completed.
 
 **Live Demo:** [Predictive Maintenance API](https://predictive-maintenance-xgboost-vepp.onrender.com/)
+[Predictive Maintenance API Screenshot]<p>&nbsp;</p>
+
+<img src="images/Capture.JPG" width="600" alt="Predictive Maintenance API Screenshot">
+
+<p>&nbsp;</p>    
+
 
 **API Documentation:** [Interactive Swagger UI](https://predictive-maintenance-xgboost-vepp.onrender.com/docs)
 ## Live Deployment
@@ -177,8 +183,8 @@ The dataset loads through `kagglehub` from `stephanmatzka/predictive-maintenance
 - [x] Export trained model using Joblib
 - [x] FastAPI backend integration
 - [x] Deploy backend on Render
-- [ ] Frontend integration and live prediction interface
-- [ ] Add frontend demo link
+- [x] Frontend integration and live prediction interface
+- [x] Add frontend demo link
 
 ## Author
 
